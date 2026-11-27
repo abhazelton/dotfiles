@@ -25,6 +25,17 @@ fi
 mise install
 ok "$(mise ls --global 2>/dev/null | wc -l | tr -d ' ') tools installed"
 
+# node = "lts" is resolved once, at install: `mise install` keeps whatever LTS was
+# current back then and never moves to a newer one. Tools that check the node a
+# login shell finds (Pane refuses to connect below its minimum, e.g. 24.22.1) then
+# fail on a stale install, so bring it up to the current LTS on every run. Not
+# fatal: an offline machine keeps the node it has.
+if mise upgrade node > /dev/null 2>&1; then
+  ok "node $(mise exec -- node --version 2>/dev/null)"
+else
+  warn "mise upgrade node failed; keeping $(mise exec -- node --version 2>/dev/null || echo 'the installed node')"
+fi
+
 # delta is wired into git by the tracked config/shared/.gitconfig, not here.
 
 info "run 'mise doctor' if something looks off"
